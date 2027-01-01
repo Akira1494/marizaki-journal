@@ -44,9 +44,30 @@ button.on,nav button.on{background:linear-gradient(135deg,#6a3fd6,#c2397a);color
 .hero label,.hero .mu{color:#ffffffc0}.hero .bal{font-size:34px;font-weight:800;margin:4px 0}
 .hero .pill{display:inline-block;background:#0004;border-radius:99px;padding:3px 10px;font-weight:700}
 .hero input{background:#0003;color:#fff;border-color:#fff4}
-</style></head><body><main>
-<header><img class="logo" src="icon-192.png" alt="Marizaki logo"><div><h1>Marizaki Journal</h1><div class="mu">Log. Review. Ayusin ang leak.</div></div></header>
-<nav id="nav"></nav><div id="accts" class="chips"></div><div id="view"></div></main>
+:root,:root[data-theme=light]{--bg:#f3f4ff;--card:#fff;--tx:#141338;--mu:#5d6190;--ln:#dcdef7;--ac:#0b6fa8;--g:#0b7d53;--r:#c4245c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0a1f;--card:#15143a;--tx:#eef0ff;--mu:#9da3d1;--ln:#2d2b66;--ac:#35d6ff;--g:#35e0a1;--r:#ff5f8f;color-scheme:dark}}:root[data-theme=dark]{--bg:#0a0a1f;--card:#15143a;--tx:#eef0ff;--mu:#9da3d1;--ln:#2d2b66;--ac:#35d6ff;--g:#35e0a1;--r:#ff5f8f;color-scheme:dark}
+.c{box-shadow:0 0 18px color-mix(in srgb,var(--ac) 14%,transparent);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.hero{background:linear-gradient(135deg,#1c1760,#7b1f7f);border:1px solid #f2c14e}.hero .bal{color:#ffd777}
+#splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#17113a;pointer-events:none;animation:out .5s 1s forwards}
+#splash img{width:180px;border-radius:40px;animation:up .6s}@keyframes out{to{opacity:0;visibility:hidden}}
+#fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:28px;padding:0;border:0;color:#17113a;background:linear-gradient(135deg,#ffd777,#f2a93b);z-index:6}
+#th{margin-left:auto}
+#banner{position:relative;height:120px;overflow:hidden;border-radius:20px;border:1px solid #35d6ff55;margin-top:4px;background:linear-gradient(110deg,#140f3d,#3b1670,#7b1f7f,#0d4f6e,#140f3d);background-size:300% 100%;animation:flow 12s linear infinite}
+#banner i{position:absolute;width:2.4%;border-radius:2px;opacity:.5;animation:bob 2.6s ease-in-out infinite alternate}
+#banner b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;color:#ffd777;letter-spacing:2px;font-size:18px;text-shadow:0 2px 10px #000}
+#banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@keyframes flow{to{background-position:-300% 0}}@keyframes bob{to{transform:translateY(-16px) scaleY(1.25)}}
+@media(prefers-reduced-motion:reduce){#banner,#banner i{animation:none}}
+#banner{height:190px;border-color:#ff2e55aa;box-shadow:0 0 22px #ff2e5566;animation:glow 3s ease-in-out infinite alternate}
+#banner img{animation:pan 16s ease-in-out infinite alternate}
+#banner b{z-index:1;inset:auto 0 0;background:linear-gradient(transparent,#14000af0);color:#fff;font-size:15px}
+@keyframes pan{from{object-position:50% 0;transform:scale(1)}to{object-position:50% 100%;transform:scale(1.15)}}
+@keyframes glow{to{box-shadow:0 0 34px #ff2e55cc}}
+@media(prefers-reduced-motion:reduce){#banner,#banner img{animation:none}}
+</style></head><body><div id="splash"><img src="icon-192.png" alt=""></div><main>
+<header><img class="logo" src="icon-192.png" alt="Marizaki logo"><div><h1>Marizaki Journal</h1><div class="mu">Log. Review. Ayusin ang leak.</div></div><button id="th" aria-label="Palitan ang theme">🌓</button></header>
+<nav id="nav"></nav><div id="accts" class="chips"></div><div id="view"></div></main><button id="fab" aria-label="Mag-log ng trade">＋</button>
 <script>
 const KEY='th_journal_v1',$=id=>document.getElementById(id);
 let T=[],tab='Dashboard',ym=new Date(),note='',day='';
@@ -84,21 +105,21 @@ return{n:a.length,net:s(a),wr:a.length?w.length/a.length*100:0,pf:gl?(s(w)/gl).t
 function group(k){const m={};T.forEach(t=>(m[t[k]||'—']??=[]).push(t));return Object.entries(m).map(([n,a])=>[n,stats(a)]).sort((a,b)=>a[1].net-b[1].net)}
 const tbl=(title,k)=>`<div class="c"><h3>${title}</h3><table><tr><th></th><th>Trades</th><th>Win%</th><th>Net</th></tr>${group(k).map(([n,s])=>`<tr><td>${esc(n)}</td><td>${s.n}</td><td>${s.wr.toFixed(0)}%</td><td>${money(s.net)}</td></tr>`).join('')}</table></div>`;
 function curve(){const S=A+before;let e=S;const p=[S,...[...T].reverse().sort((a,b)=>a.Date.localeCompare(b.Date)).map(t=>e+=t.pl)],lo=Math.min(...p),h=Math.max(...p)-lo||1;
-const y=v=>95-(v-lo)/h*90,x=i=>i/(p.length-1||1)*300;return`<svg viewBox="0 0 300 100" style="width:100%"><line x1="0" x2="300" y1="${y(S)}" y2="${y(S)}" stroke="var(--ln)"/>${p.slice(1).map((v,i)=>`<line x1="${x(i)}" y1="${y(p[i])}" x2="${x(i+1)}" y2="${y(v)}" stroke="var(--${v<p[i]?'r':'g'})" stroke-width="2"/>`).join('')}</svg><div class="mu">Start $${S.toFixed(2)} → Ngayon $${e.toFixed(2)}</div>`}
+const y=v=>95-(v-lo)/h*90,x=i=>i/(p.length-1||1)*300;return`<svg viewBox="0 0 300 100" style="width:100%"><polygon points="0,100 ${p.map((v,i)=>x(i)+','+y(v)).join(' ')} 300,100" fill="var(--ac)" opacity=".15"/><line x1="0" x2="300" y1="${y(S)}" y2="${y(S)}" stroke="var(--ln)"/>${p.slice(1).map((v,i)=>`<line x1="${x(i)}" y1="${y(p[i])}" x2="${x(i+1)}" y2="${y(v)}" stroke="var(--${v<p[i]?'r':'g'})" stroke-width="2"/>`).join('')}</svg><div class="mu">Start $${S.toFixed(2)} → Ngayon $${e.toFixed(2)}</div>`}
 const V={
 Dashboard(){if(!T.length)return acct()+'<div class="c">Wala pang trade. Pumunta sa <b>Log</b> at ilagay ang una mo.</div>';
 const s=stats(T),bad=group('Strategy').filter(x=>x[1].net<0)[0],be=group('Emotion').filter(x=>x[1].net<0)[0];
 return acct()+`<div class="gr">${[['Net P&L',money(s.net)],['Win rate',s.wr.toFixed(1)+'%'],['Profit factor',s.pf],['Expectancy',money(s.ex)],['Avg win',money(s.aw)],['Avg loss',money(s.al)]].map(([a,b])=>`<div class="c"><span class="mu">${a}</span><div class="big">${b}</div></div>`).join('')}</div>
 <div class="c"><h3>🩸 Umuubos ng account</h3>${bad?`Strategy: <b>${esc(bad[0])}</b> ${money(bad[1].net)}<br>`:''}${be?`Emotion: <b>${esc(be[0])}</b> ${money(be[1].net)}`:''}${bad||be?'':'Wala pang negative na grupo.'}</div>
 <div class="c"><h3>Equity curve</h3>${curve()}</div>${tbl('TP / SL','Result')}${tbl('Strategy','Strategy')}${tbl('Session','Session')}${tbl('Pair','Pair')}${tbl('Emotion','Emotion')}`},
-Log(){return`<form class="c" id="f"><div class="gr">${inp('Date','date','required')}${inp('Pair','text','list="pl" required maxlength="15" autocomplete="off" placeholder="I-type o pumili"')}${pairList()}${sel('Side',['Buy','Sell'])}${sel('TF',['M1','M5','M15','M30','H1','H4','D1'])}${inp('Strategy','text','list="sl" required maxlength="40" autocomplete="off" placeholder="I-type o pumili"')}<datalist id="sl">${[...new Set([...T.map(t=>t.Strategy).filter(Boolean),...STRATS])].map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>${sel('Session',['Asia','London','New York'])}${inp('Entry','number')}${inp('SL','number')}${inp('TP','number')}${inp('Lot','number')}${inp('P&L ($)','number','required')}<label>Result<select name="Result" required><option value="">Pumili</option><option>TP</option><option>SL</option><option>BE</option><option>Manual close</option></select></label>${sel('Emotion',EMO)}</div>${inp('Time','time')}${inp('Link','url','placeholder="TradingView snapshot link (optional)"')}<label>Notes / lesson<textarea name="Notes"></textarea></label><p><button class="on">I-save ang trade</button></p></form>
+Log(){return`<form class="c" id="f"><div class="gr">${inp('Date','date','required')}${inp('Pair','text','list="pl" required maxlength="15" autocomplete="off" placeholder="I-type o pumili"')}${pairList()}${sel('Side',['Buy','Sell'])}${sel('TF',['M1','M5','M15','M30','H1','H4','D1'])}${inp('Strategy','text','list="sl" required maxlength="40" autocomplete="off" placeholder="I-type o pumili"')}<datalist id="sl">${[...new Set([...T.map(t=>t.Strategy).filter(Boolean),...STRATS])].map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>${sel('Session',['Asia','London','New York'])}${inp('Entry','number')}${inp('SL','number')}${inp('TP','number')}${inp('Lot','number')}${inp('P&L ($)','number','required')}<label>Sinunod ang plano?<select name="Rules"><option value="">Pumili</option><option>Oo</option><option>Hindi</option></select></label><label>Result<select name="Result" required><option value="">Pumili</option><option>TP</option><option>SL</option><option>BE</option><option>Manual close</option></select></label>${sel('Emotion',EMO)}</div>${inp('Time','time')}${inp('Link','url','placeholder="TradingView snapshot link (optional)"')}<label>Notes / lesson<textarea name="Notes"></textarea></label><p><button class="on">I-save ang trade</button></p></form>
 <div class="c"><table><tr><th>Date</th><th>Pair</th><th>Side</th><th>Strategy</th><th>Result</th><th>P&L</th><th>Notes</th><th></th></tr>${T.map((t,i)=>`<tr><td>${esc(t.Date)}</td><td>${esc(t.Pair)}</td><td>${esc(t.Side)}</td><td>${esc(t.Strategy)}</td><td>${esc(t.Result||'—')}</td><td>${money(t.pl)}</td><td>${esc(t.Notes)}</td><td><button data-edit="${i}">✎</button> <button data-del="${i}">✕</button></td></tr>`).join('')}</table></div>`},
 Calendar(){const y=ym.getFullYear(),m=ym.getMonth(),d={};T.forEach(t=>d[t.Date]=(d[t.Date]||0)+t.pl);
 let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
 for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`,v=d[k];
 h+=`<button data-day="${k}" class="${v>0?'w':v<0?'l':''}${k==day?' s':''}">${i}<br>${k in d?(v<0?'−':'')+'$'+(+Math.abs(v).toFixed(Math.abs(v)<100?2:0)):''}</button>`}
 const list=T.filter(t=>t.Date==day);
-const full=t=>`<div class="c tr" style="border-left-color:var(--${t.pl<0?'r':t.pl>0?'g':'ln'})"><h3>${esc(t.Pair)} ${esc(t.Side)} · ${money(t.pl)}</h3><div class="gr">${['Result','Strategy','Session','TF','Entry','SL','TP','Lot','Emotion'].map(k=>`<div><span class="mu">${k}</span><br>${esc(t[k]||'—')}</div>`).join('')}</div><p class="mu">Notes / lesson</p><div class="note">${esc(t.Notes||'—')}</div>${/^https:\/\//.test(t.Link)?`<p><a style="color:var(--ac)" href="${esc(t.Link)}" target="_blank" rel="noopener">📷 Tingnan ang chart</a></p>`:''}</div>`;
+const full=t=>`<div class="c tr" style="border-left-color:var(--${t.pl<0?'r':t.pl>0?'g':'ln'})"><h3>${esc(t.Pair)} ${esc(t.Side)} · ${money(t.pl)}</h3><div class="gr">${['Rules','Result','Strategy','Session','TF','Entry','SL','TP','Lot','Emotion'].map(k=>`<div><span class="mu">${k}</span><br>${esc(t[k]||'—')}</div>`).join('')}</div><p class="mu">Notes / lesson</p><div class="note">${esc(t.Notes||'—')}</div>${/^https:\/\//.test(t.Link)?`<p><a style="color:var(--ac)" href="${esc(t.Link)}" target="_blank" rel="noopener">📷 Tingnan ang chart</a></p>`:''}</div>`;
 return`<div class="c"><button data-m="-1">‹</button> <b>${ym.toLocaleString('en',{month:'long',year:'numeric'})}</b> <button data-m="1">›</button></div><div class="c cal">${h}</div>`+(day?`<h3>${esc(day)} · ${list.length} trade${list.length==1?'':'s'}</h3>${list.map(full).join('')}`:'<p class="mu">I-tap ang araw para mabasa ang journal.</p>')},
 'Plan & Lot'(){const chip=(a,v,t)=>`<button data-${a}="${v}">${t}</button>`;
 return`<div class="c" id="calc"><h3>1. Lot size</h3><div class="chips">${Object.keys(PAIRS).map(x=>chip('pair',x,x)).join('')}</div><div class="chips">Risk: ${[.5,1,2].map(x=>chip('risk',x,x+'%')).join('')}</div>
@@ -158,7 +179,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(b.dataset.range){range=b.dataset.range;draw()}
 if(b.dataset.edit){edit=T[+b.dataset.edit];tab='Log';draw();scrollTo(0,0)}
 if(b.id=='dl')file(`marizaki-backup-${today()}.json`,JSON.stringify({accounts:acc,trades:ALL}));
-if(b.id=='csv'){const k=['Date','Pair','Side','TF','Strategy','Session','Entry','SL','TP','Lot','Result','pl','Emotion','Link','Notes'],q=v=>{v=String(v??'');if(/^[=+@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+if(b.id=='csv'){const k=['Date','Pair','Side','TF','Strategy','Session','Entry','SL','TP','Lot','Result','pl','Emotion','Rules','Link','Notes'],q=v=>{v=String(v??'');if(/^[=+@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
 file('marizaki-journal.csv','\ufeff'+[['Account',...k],...ALL.map(t=>[acc.list.find(a=>a.id==t.acc)?.name,...k.map(x=>t[x])])].map(r=>r.map(q).join(',')).join('\n'))}});
 document.addEventListener('change',async e=>{const i=e.target.id;if(i=='bf'&&e.target.files[0])$('bk').value=await e.target.files[0].text();
 if(i=='ml'||i=='mt'){cur()[i=='ml'?'maxLoss':'maxTrades']=Math.max(0,+e.target.value||0);put();draw()}});
@@ -218,6 +239,31 @@ catch(e){msg('❌ '+e.message)}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.id=='gsave')ghSync(b,true);if(b.id=='gload')ghSync(b,false);
 if(b.id=='gforget'){delete gh.t;ghKeep();draw()}});
+const dayCard=d=>{const n=cur().days?.[d]||{},box=(k,l)=>`<label>${l}<textarea data-d="${esc(d)}" data-k="${k}" rows="2">${esc(n[k])}</textarea></label>`;return`<div class="c"><h3>📝 Plan at reflection · ${esc(d)}</h3>${box('bias','Bias')}${box('levels','Key levels')}${box('lesson','Natutunan pagkatapos')}</div>`};
+function charts(){if(!T.length)return'';const w=T.filter(t=>t.pl>0).length/T.length*100,by={};T.forEach(t=>by[t.Date]=(by[t.Date]||0)+t.pl);
+const ds=Object.keys(by).sort().slice(-14),m=Math.max(...ds.map(d=>Math.abs(by[d])))||1,bad=T.filter(t=>t.Rules=='Hindi');
+return`<div class="c"><h3>Win rate (lahat)</h3><svg viewBox="0 0 42 42" style="width:130px;display:block;margin:auto"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--r)" stroke-width="5"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--g)" stroke-width="5" stroke-dasharray="${w} ${100-w}" stroke-dashoffset="25"/><text x="21" y="23.5" text-anchor="middle" font-size="7" fill="var(--tx)">${w.toFixed(0)}%</text></svg></div>
+<div class="c"><h3>P&L kada araw</h3><svg viewBox="0 0 280 100" style="width:100%">${ds.map((d,i)=>{const v=by[d],h=Math.abs(v)/m*46;return`<rect x="${i*20+3}" y="${v>0?50-h:50}" width="14" height="${h}" rx="2" fill="var(--${v>0?'g':'r'})"><title>${esc(d)}: ${v.toFixed(2)}</title></rect>`}).join('')}<line x1="0" x2="280" y1="50" y2="50" stroke="var(--ln)"/></svg><div class="mu">${esc(ds[0])} → ${esc(ds.at(-1))}</div></div>
+<div class="c"><h3>✅ Rules tracker</h3>Lumabag sa plano: <b>${bad.length}</b> trade, net ${money(bad.reduce((n,t)=>n+t.pl,0))}</div>${tbl('Sinunod ang plano?','Rules')}`}
+const shareCard=()=>`<div class="c"><h3>📤 Share P&L card</h3><label class="tap"><input type="checkbox" id="hide" checked> Itago ang dollar amounts</label><button data-share="Today">Ngayong araw</button> <button data-share="Week">Ngayong linggo</button></div>`;
+const d3=V.Dashboard;V.Dashboard=()=>{const k='<div class="c"><h3>Equity curve</h3>';return d3().replace(k,()=>charts()+shareCard()+k)};
+const p3=V['Plan & Lot'];V['Plan & Lot']=()=>dayCard(today())+p3();
+const c3=V.Calendar;V.Calendar=()=>c3()+(day?dayCard(day):'');
+function share(p){const d=new Date();if(p=='Week')d.setDate(d.getDate()-(d.getDay()+6)%7);const a=d.toLocaleDateString('en-CA'),l=T.filter(t=>t.Date>=a&&t.Date<=today()),n=l.reduce((x,t)=>x+t.pl,0),hide=$('hide').checked;
+const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1080,1080);gr.addColorStop(0,'#140f3d');gr.addColorStop(1,'#5a1766');g.fillStyle=gr;g.fillRect(0,0,1080,1080);
+g.drawImage(document.querySelector('img.logo'),440,80,200,200);g.textAlign='center';
+const tx=(t,y,z,col='#fff')=>{g.fillStyle=col;g.font=`bold ${z}px system-ui`;g.fillText(t,540,y)},col=n<0?'#ff5f8f':'#35e0a1',pct=A?(n/A*100).toFixed(2)+'%':'—',usd=(n<0?'-':'+')+'$'+Math.abs(n).toFixed(2);
+tx('Marizaki Journal',370,54,'#ffd777');tx(p=='Today'?a:'Linggo ng '+a,440,36,'#b9bdf0');tx(hide?pct:usd,640,150,col);if(!hide)tx(pct,730,54,col);
+tx(`${l.length} trades · ${l.length?Math.round(l.filter(t=>t.pl>0).length/l.length*100):0}% win rate`,860,42);
+c.toBlob(async b=>{const file=new File([b],'marizaki-pnl.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}else{const u=document.createElement('a');u.href=URL.createObjectURL(b);u.download=file.name;u.click()}})}
+let seen='';const d4=draw;draw=function(){d4();const el=document.querySelector('.hero .bal');if(el&&seen!=acc.cur&&window.requestAnimationFrame){seen=acc.cur;const end=+el.textContent.slice(1),t0=Date.now();(function step(){const k=Math.min(1,(Date.now()-t0)/700);el.textContent='$'+(end*(.9+.1*k)).toFixed(2);if(k<1)requestAnimationFrame(step)})()}};
+const theme=v=>{document.documentElement.dataset.theme=v;try{localStorage.setItem('th_theme',v)}catch(e){}};
+try{const v=localStorage.getItem('th_theme');if(v)theme(v)}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.id=='th'){const now=document.documentElement.dataset.theme||(window.matchMedia?.('(prefers-color-scheme:dark)').matches?'dark':'light');theme(now=='dark'?'light':'dark')}
+if(b.id=='fab'){tab='Log';edit=null;draw();$('f').scrollIntoView?.()}
+if(b.dataset.share)share(b.dataset.share)});
+document.addEventListener('input',e=>{const{d,k}=e.target.dataset;if(!d||!k)return;const c=cur();((c.days??={})[d]??={})[k]=e.target.value;put()});
 if(phFix())put();
 draw();
 </script></body></html>
